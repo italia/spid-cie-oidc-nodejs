@@ -153,12 +153,12 @@ export type TrustAnchorEntityConfiguration = {
       contacts: Array<string>;
       federation_fetch_endpoint: string;
       federation_resolve_endpoint: string;
-      federation_status_endpoint: string;
+      federation_status_endpoint?: string;
       homepage_uri: string;
-      name: string;
+      name?: string;
       federation_list_endpoint: string;
     };
   };
-  trust_marks_issuers: Record<string, Array<string>>;
+  trust_marks_issuers?: Record<string, Array<string>>;
   constraints: { max_path_length: number };
 };

@@ -56,7 +56,7 @@ const mockIdentityProviderPrivateJWKs: JWKs = mockRelyingPartyPrivateJWKs ?? {
   ],
 };
 
-const mockTrustAnchorPublicJWKs: JWKs = mockRelyingPartyPublicJWKs ?? {
+export const mockTrustAnchorPublicJWKs: JWKs = mockRelyingPartyPublicJWKs ?? {
   keys: [
     {
       kty: "RSA",
@@ -67,7 +67,7 @@ const mockTrustAnchorPublicJWKs: JWKs = mockRelyingPartyPublicJWKs ?? {
   ],
 };
 
-const mockTrustAnchorPrivateJWKs: JWKs = mockRelyingPartyPrivateJWKs ?? {
+export const mockTrustAnchorPrivateJWKs: JWKs = mockRelyingPartyPrivateJWKs ?? {
   keys: [
     {
       kty: "RSA",
