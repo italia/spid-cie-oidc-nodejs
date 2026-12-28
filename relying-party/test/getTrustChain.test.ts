@@ -200,3 +200,15 @@ test("apply metadata policy", () => {
     },
   });
 });
+
+test("apply metadata policy: superset_of keeps the values that contain all the required ones", () => {
+  const policy = { openid_provider: { scopes_supported: { superset_of: ["openid", "offline_access"] } } };
+  const apply = (openid_provider: any) => applyMetadataPolicy({ openid_provider }, policy).openid_provider;
+
+  const equal = { scopes_supported: ["offline_access", "openid"] };
+  expect(apply(equal)).toEqual(equal);
+  const larger = { scopes_supported: ["openid", "profile", "offline_access"] };
+  expect(apply(larger)).toEqual(larger);
+  expect(apply({ scopes_supported: ["openid", "profile"] })).toEqual({});
+  expect(apply({})).toEqual({});
+});
