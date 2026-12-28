@@ -181,7 +181,7 @@ export function applyMetadataPolicy(metadata: any, policy: MetadataPolicy) {
         }
       }
       if (childPolicy.superset_of) {
-        if (difference(metadata[parentField][childField], childPolicy.superset_of).length === 0) {
+        if (difference(childPolicy.superset_of, metadata[parentField][childField]).length > 0) {
           delete metadata[parentField][childField];
         }
       }
