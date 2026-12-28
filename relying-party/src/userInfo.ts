@@ -24,14 +24,30 @@ export type UserInfoCIE = {
   given_name?: string;
   family_name?: string;
   email?: string;
-  email_verified?: string;
+  email_verified?: string | boolean;
   gender?: string;
   birthdate?: string;
   phone_number?: string;
-  phone_number_verified?: string;
-  address?: string;
-  place_of_birth?: string;
-  document_details?: string;
+  phone_number_verified?: string | boolean;
+  address?:
+    | string
+    | {
+        street_address?: string;
+        locality?: string;
+        region?: string;
+        postal_code?: string;
+        country_code?: string;
+      };
+  place_of_birth?: string | { region?: string; locality?: string };
+  document_details?:
+    | string
+    | {
+        type?: string;
+        document_number?: string;
+        issuer?: { name?: string };
+        date_of_issuance?: string;
+        date_of_expiry?: string;
+      };
   e_delivery_service?: string;
   fiscal_number?: string;
   physical_phone_number?: string;
