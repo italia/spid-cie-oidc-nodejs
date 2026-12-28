@@ -1,10 +1,63 @@
 import * as jose from "jose";
 import { applyMetadataPolicy, getEntityConfiguration, getTrustChain } from "../src/getTrustChain";
 import { getEntityStatement } from "../src/getTrustChain";
-import { mockRelyingParty, mockRelyingPartyEntityConfiguration } from "./mocks";
+import {
+  mockRelyingParty,
+  mockRelyingPartyEntityConfiguration,
+  mockTrustAnchorPrivateJWKs,
+  mockTrustAnchorPublicJWKs,
+} from "./mocks";
 import { createJWS, makeExp, makeIat } from "../src/utils";
 
-describe("get trust chain", () => {});
+describe("get trust chain", () => {
+  // Same claims as the entity configuration published by https://registry.spid.gov.it
+  test("it accepts a trust anchor with the current OpenID Federation claim names", async () => {
+    const trust_anchor = "http://127.0.0.1:8000";
+    const configuration = await mockRelyingParty.getConfiguration();
+    const trust_anchor_entity_configuration = await createJWS(
+      {
+        exp: makeExp(),
+        iat: makeIat(),
+        iss: trust_anchor,
+        sub: trust_anchor,
+        jwks: mockTrustAnchorPublicJWKs,
+        metadata: {
+          federation_entity: {
+            organization_name: "example TA",
+            homepage_uri: "http://127.0.0.1:8000",
+            federation_fetch_endpoint: "http://127.0.0.1:8000/fetch/",
+            federation_list_endpoint: "http://127.0.0.1:8000/list/",
+            federation_resolve_endpoint: "http://127.0.0.1:8000/resolve/",
+            federation_trust_mark_status_endpoint: "http://127.0.0.1:8000/trust_mark_status/",
+            federation_trust_mark_list_endpoint: "http://127.0.0.1:8000/trust_mark_list/",
+          },
+        },
+        trust_mark_issuers: {},
+        constraints: { max_path_length: 1 },
+      },
+      mockTrustAnchorPrivateJWKs.keys[0]
+    );
+    const trustChain = await getTrustChain(
+      {
+        ...configuration,
+        trust_anchors: [trust_anchor],
+        trust_anchors_jwks: { [trust_anchor]: mockTrustAnchorPublicJWKs },
+        async httpClient(request) {
+          if (request.url === `${trust_anchor}/.well-known/openid-federation`) {
+            return {
+              status: 200,
+              headers: { "content-type": "application/entity-statement+jwt" },
+              body: trust_anchor_entity_configuration,
+            };
+          }
+          return configuration.httpClient(request);
+        },
+      },
+      "http://127.0.0.1:8000/oidc/op/"
+    );
+    expect(trustChain?.entity_configuration.sub).toBe("http://127.0.0.1:8000/oidc/op/");
+  });
+});
 
 describe("trust anchor key pinning", () => {
   const TRUST_ANCHOR = "http://127.0.0.1:8000/";

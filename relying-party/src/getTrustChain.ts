@@ -351,21 +351,19 @@ const trustAnchorEntityConfigurationSchema: JSONSchemaType<TrustAnchorEntityConf
         federation_entity: {
           type: "object",
           properties: {
-            name: { type: "string" },
+            name: { type: "string", nullable: true },
             homepage_uri: { type: "string" },
             contacts: { type: "array", items: { type: "string" } },
             federation_fetch_endpoint: { type: "string" },
             federation_list_endpoint: { type: "string" },
             federation_resolve_endpoint: { type: "string" },
-            federation_status_endpoint: { type: "string" },
+            federation_status_endpoint: { type: "string", nullable: true },
           },
           required: [
-            "name",
             "homepage_uri",
             "federation_fetch_endpoint",
             "federation_list_endpoint",
             "federation_resolve_endpoint",
-            "federation_status_endpoint",
           ],
         },
       },
@@ -378,6 +376,7 @@ const trustAnchorEntityConfigurationSchema: JSONSchemaType<TrustAnchorEntityConf
         items: { type: "string" },
       },
       required: [],
+      nullable: true,
     },
     constraints: {
       type: "object",
@@ -387,6 +386,6 @@ const trustAnchorEntityConfigurationSchema: JSONSchemaType<TrustAnchorEntityConf
       required: ["max_path_length"],
     },
   },
-  required: ["constraints", "exp", "iat", "iss", "jwks", "metadata", "sub", "trust_marks_issuers"],
+  required: ["constraints", "exp", "iat", "iss", "jwks", "metadata", "sub"],
 };
 const validateTrustAnchorEntityConfiguration = ajv.compile(trustAnchorEntityConfigurationSchema);
