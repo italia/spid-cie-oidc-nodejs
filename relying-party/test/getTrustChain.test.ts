@@ -128,6 +128,23 @@ describe("get entity statement", () => {
 });
 
 describe("get entity configuration", () => {
+  test.each([
+    ["https://registry.example.it", "https://registry.example.it/.well-known/openid-federation"],
+    ["https://registry.example.it/", "https://registry.example.it/.well-known/openid-federation"],
+    ["https://example.it/oidc/op", "https://example.it/oidc/op/.well-known/openid-federation"],
+    ["https://example.it/oidc/op/", "https://example.it/oidc/op/.well-known/openid-federation"],
+  ])("it requests the well-known endpoint of %s", async (entity, expected) => {
+    const requested: Array<string> = [];
+    const configuration = {
+      ...(await mockRelyingParty.getConfiguration()),
+      async httpClient({ url }: { url: string }) {
+        requested.push(url);
+        return { status: 404, headers: {}, body: "" };
+      },
+    };
+    await expect(getEntityConfiguration(configuration, entity, (() => true) as any)).rejects.toThrow();
+    expect(requested).toEqual([expected]);
+  });
   test("it fails on bad response headers", async () => {
     await expect(
       getEntityConfiguration(

@@ -112,7 +112,7 @@ export async function getEntityConfiguration<T>(
   try {
     // SHOULDDO when doing post request ensure timeout and ssl is respected
     const response = await configuration.httpClient({
-      url: url + ".well-known/openid-federation",
+      url: `${url.replace(/\/$/, "")}/.well-known/openid-federation`,
       method: "GET",
     });
     const jws = await response.body;
