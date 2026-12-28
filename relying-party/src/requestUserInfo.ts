@@ -57,6 +57,9 @@ async function verify(authenticationRequest: AuthenticationRequest, jws: string)
   }
 }
 
+const stringOrBooleanSchema = { anyOf: [{ type: "string", nullable: true }, { type: "boolean" }] } as any;
+const stringOrObjectSchema = { anyOf: [{ type: "string", nullable: true }, { type: "object" }] } as any;
+
 const userInfoCieSchema: JSONSchemaType<UserInfoCIE> = {
   type: "object",
   properties: {
@@ -64,14 +67,14 @@ const userInfoCieSchema: JSONSchemaType<UserInfoCIE> = {
     given_name: { type: "string", nullable: true },
     family_name: { type: "string", nullable: true },
     email: { type: "string", nullable: true },
-    email_verified: { type: "string", nullable: true },
+    email_verified: stringOrBooleanSchema,
     gender: { type: "string", nullable: true },
     birthdate: { type: "string", nullable: true },
     phone_number: { type: "string", nullable: true },
-    phone_number_verified: { type: "string", nullable: true },
-    address: { type: "string", nullable: true },
-    place_of_birth: { type: "string", nullable: true },
-    document_details: { type: "string", nullable: true },
+    phone_number_verified: stringOrBooleanSchema,
+    address: stringOrObjectSchema,
+    place_of_birth: stringOrObjectSchema,
+    document_details: stringOrObjectSchema,
     e_delivery_service: { type: "string", nullable: true },
     fiscal_number: { type: "string", nullable: true },
     physical_phone_number: { type: "string", nullable: true },
